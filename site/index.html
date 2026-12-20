@@ -11,13 +11,13 @@
 <header class="top">
   <div class="wrap">
     <h1>Lorenz lens</h1>
-    <p class="tag">Known size, unknown location: how much can a disruption cost?</p>
+    <p class="tag" id="tag">Known size, unknown location: how much can a disruption cost?</p>
   </div>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p>A shock hits part of a system: some fields, some countries. The <b class="c-lo">blue curve</b> is the best case, where it hits the least valuable parts. The <b class="c-hi">orange curve</b> is the worst case, where it hits the most valuable. Every real shock lands in the grey area between them. The Gini is the size of that area.</p>
+    <p id="intro">A shock hits part of a system, such as some of the fields that grow its food. The <b class="c-lo">blue curve</b> is the best case, where it hits the least valuable parts. The <b class="c-hi">orange curve</b> is the worst case, where it hits the most valuable. Every real shock lands in the grey area between them. With both axes in shares, the Gini is the size of that area.</p>
   </section>
 
   <section class="controls" aria-label="Data and view">
@@ -32,7 +32,7 @@
       <button id="mode-abs" aria-pressed="false">Absolute</button>
     </div>
     <label class="chk"><input type="checkbox" id="logaxes"> Log axes</label>
-    <label class="chk"><input type="checkbox" id="showev" checked> Events</label>
+    <label class="chk"><input type="checkbox" id="showev" checked> Dots</label>
   </section>
 
   <section id="colpick" class="controls colpick" hidden aria-label="Columns of your file">
@@ -76,7 +76,7 @@
 
   <section class="notes">
     <h2>How to read it</h2>
-    <ul>
+    <ul id="howto">
       <li>Move the slider to set how much of the system is hit. The two numbers are the best and worst case.</li>
       <li>Dots are real events or groups. Near the blue curve means it hit the least valuable parts; near the orange curve, the most.</li>
       <li>The curves allow any mix of parts. Real shocks usually hit neighbours, so they land well inside.</li>

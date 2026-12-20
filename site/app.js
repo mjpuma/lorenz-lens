@@ -4,6 +4,8 @@
   const NS = 'http://www.w3.org/2000/svg';
   const st = { ds: null, lens: null, mode: 'share', log: false, showEv: true, xs: 0.1, csv: null };
 
+  const page = Object.fromEntries(['tag', 'intro', 'howto'].map(id => [id, $(id).innerHTML]));
+
   // ---------- formatting ----------
   const pct = v => !isFinite(v) ? '–' : v === 0 ? '0%' : v < 0.001 ? '<0.1%' : v < 0.1 ? (100 * v).toFixed(1) + '%' : (100 * v).toFixed(0) + '%';
   function big(v) {
@@ -41,6 +43,9 @@
     st.mode = d.log_default ? 'abs' : 'share';
     $('logaxes').checked = st.log;
     syncMode();
+    // text written for a shock by default; an example can bring its own (only from our own data files)
+    for (const [id, html] of [['tag', d.tag], ['intro', d.intro], ['howto', d.notes && d.notes.map(t => `<li>${t}</li>`).join('')]])
+      $(id).innerHTML = html || page[id];
     $('question').textContent = d.question || '';
     $('source').textContent = d.source || '';
     st.phrase = d.x_phrase || ('{x} of total ' + d.size_label.toLowerCase() + ' is disrupted');
@@ -270,7 +275,7 @@
       hl.setAttribute('x1', sx(x)); hl.setAttribute('x2', sx(x)); hov.setAttribute('visibility', 'visible');
       const f = v => abs ? big(v * fy) + ' ' + (d.value_unit || '') : pct(v);
       const md = d.id === 'food' ? `<br>Magnitude M<sub>D</sub> = log₁₀ area = ${Math.log10(x * L.S).toFixed(2)}` : '';
-      showTip(ev, `${d.size_label}: ${abs ? big(x * fx) + ' ' + (d.size_unit || '') : pct(x)}${md}<br><span class="c-hi">Most loss: ${f(L.hi(x))}</span><br><span class="c-lo">Least loss: ${f(L.lo(x))}</span>`);
+      showTip(ev, `${d.size_label}: ${abs ? big(x * fx) + ' ' + (d.size_unit || '') : pct(x)}${md}<br><span class="c-hi">${d.hi_label || 'Most loss'}: ${f(L.hi(x))}</span><br><span class="c-lo">${d.lo_label || 'Least loss'}: ${f(L.lo(x))}</span>`);
     });
     hit.addEventListener('mouseleave', () => { hov.setAttribute('visibility', 'hidden'); hideTip(); });
     hit.addEventListener('click', ev => {

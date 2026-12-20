@@ -93,6 +93,13 @@ def income(pwt_csv, cc_csv, year=2021):
         "unit_label": "countries", "unit_names": names,
         "size_label": "Population", "size_unit": "people",
         "value_label": "GDP", "value_unit": "int. $ (PPP)",
+        "tag": "Known share of people, unknown countries: how much of the world's income could they have?",
+        "intro": "Pick any countries that together are home to, say, half of the world's people. The <b class=\"c-lo\">blue curve</b> is the least income they could have: the poorest countries first. The <b class=\"c-hi\">orange curve</b> is the most: the richest countries first. Every other choice of countries lands in the grey area between them. With both axes in shares, the Gini is the size of that area.",
+        "notes": [
+            "Move the slider to set the share of the world's people. The two numbers are the income of the poorest and of the richest countries with that many people.",
+            "Dots are countries and groups. Near the blue curve means about as poor as a group of that size can be; near the orange curve, about as rich.",
+            "Nothing is disrupted here. It is the same calculation as the shock examples: the poorest countries play the part of the best case, the richest of the worst case.",
+        ],
         "x_phrase": "you take countries home to {x} of the world's people",
         "x_axis": "People in the countries", "y_axis": "World GDP in those countries",
         "lo_label": "Poorest countries", "hi_label": "Richest countries",

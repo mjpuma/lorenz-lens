@@ -17,6 +17,10 @@ income, customers). Rank the units by value per unit size.
   between them: the **Lorenz lens** (the Lorenz zonoid of Koshevoy & Mosler,
   1996). In shares, its area equals the size-weighted **Gini coefficient**.
 
+The same bounds work when nothing is disrupted. In the income example, any group
+of countries with a given share of the world's people has at least the income of
+the poorest such group and at most that of the richest.
+
 So two numbers you often know early, how big an event is and how unequal the
 system is, bound the damage before you know where it struck.
 
