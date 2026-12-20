@@ -7,6 +7,7 @@
   const page = Object.fromEntries(['tag', 'intro', 'howto'].map(id => [id, $(id).innerHTML]));
 
   // ---------- formatting ----------
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const pct = v => !isFinite(v) ? '–' : v === 0 ? '0%' : v < 0.001 ? '<0.1%' : v < 0.1 ? (100 * v).toFixed(1) + '%' : (100 * v).toFixed(0) + '%';
   function big(v) {
     if (!isFinite(v)) return '–';
@@ -43,7 +44,7 @@
     st.mode = d.log_default ? 'abs' : 'share';
     $('logaxes').checked = st.log;
     syncMode();
-    // text written for a shock by default; an example can bring its own (only from our own data files)
+    // text written for a shock by default; an example can bring its own (column names from an upload are escaped)
     for (const [id, html] of [['tag', d.tag], ['intro', d.intro], ['howto', d.notes && d.notes.map(t => `<li>${t}</li>`).join('')]])
       $(id).innerHTML = html || page[id];
     $('question').textContent = d.question || '';
@@ -102,12 +103,23 @@
       units.push([s, v]); names.push(jn === '' ? '' : r[+jn]);
       if (je !== '' && (r[+je] || '').trim()) { const k = r[+je].trim(); ev[k] = ev[k] || [0, 0]; ev[k][0] += s; ev[k][1] += v; }
     }
+    const sz = c.head[js], vl = c.head[jv];
     setData({
       id: 'upload', title: c.name, unit_label: 'rows', unit_names: names,
       size_label: c.head[js], size_unit: '', value_label: c.head[jv], value_unit: '',
       source: `Your file ${c.name}: ${units.length} rows used` + (dropped ? `, ${dropped} skipped (size must be > 0, value ≥ 0).` : '.'),
-      events_label: 'Events from your event column',
-      units, events: Object.entries(ev).map(([name, [size, value]]) => ({ name, size, value })),
+      // neutral wording: an upload may have nothing to do with a disruption
+      tag: 'Known size, unknown rows: how much could they hold?',
+      intro: `Pick any rows of your file that make up, say, half of the total ${esc(sz)}. The <b class="c-lo">blue curve</b> is the least ${esc(vl)} they could hold: the rows with the lowest ${esc(vl)} for their ${esc(sz)} first. The <b class="c-hi">orange curve</b> is the most: the highest first. Every other choice of rows lands in the grey area between them.` +
+        ' With both axes in shares, the Gini is the size of that area.',
+      notes: [`Move the slider to set the share of the total ${esc(sz)}. The two numbers are the least and the most ${esc(vl)} that rows with that share can hold.`,
+        'Dots are the groups from your group column, if you chose one. Near the blue curve means the group holds about as little as it could for its size; near the orange curve, about as much.',
+        'If your data describe a disruption, read the blue curve as the best case and the orange curve as the worst case.'],
+      x_phrase: `you take rows with {x} of the total ${sz}`,
+      x_axis: `${sz} in the rows`, y_axis: `${vl} in those rows`,
+      lo_word: 'lowest rows', hi_word: 'highest rows', lo_label: 'Least possible', hi_label: 'Most possible',
+      lens_word: 'Every possible set of rows', events_label: 'Groups from your file',
+      default_share: 0.5, units, events: Object.entries(ev).map(([name, [size, value]]) => ({ name, size, value })),
     });
   }
   function alertMsg(m) { $('question').textContent = m; }
@@ -214,7 +226,7 @@
       d.units.forEach(([us, uv], i) => {
         if (us / L.S < xmin || uv / L.V < ymin) return;
         const c = el('circle', { cx: sx(us / L.S), cy: sy(uv / L.V), r: 3.2, class: 'unit' }, gu);
-        c.addEventListener('mouseenter', ev => showTip(ev, `<b>${d.unit_names[i]}</b><br>${d.size_label}: ${big(us)} ${d.size_unit || ''}<br>${d.value_label}: ${big(uv)} ${d.value_unit || ''}`));
+        c.addEventListener('mouseenter', ev => showTip(ev, `<b>${esc(d.unit_names[i])}</b><br>${esc(d.size_label)}: ${big(us)} ${d.size_unit || ''}<br>${esc(d.value_label)}: ${big(uv)} ${d.value_unit || ''}`));
         c.addEventListener('mouseleave', hideTip);
       });
     }
@@ -229,7 +241,7 @@
       evs.forEach(e => {
         if (log && (e.xs < xmin || e.ys < ymin)) return;
         const c = el('circle', { cx: sx(e.xs), cy: sy(e.ys), r: 5, class: 'ev' }, ge);
-        c.addEventListener('mouseenter', ev => showTip(ev, `<b>${e.name}</b><br>${d.size_label}: ${abs ? big(e.size) + ' ' + (d.size_unit || '') : pct(e.xs)}<br>${d.value_label}: ${abs ? big(e.value) + ' ' + (d.value_unit || '') : pct(e.ys)}<br>Position in lens: ${isFinite(e.pos) ? e.pos.toFixed(2) : '–'}`));
+        c.addEventListener('mouseenter', ev => showTip(ev, `<b>${esc(e.name)}</b><br>${esc(d.size_label)}: ${abs ? big(e.size) + ' ' + (d.size_unit || '') : pct(e.xs)}<br>${esc(d.value_label)}: ${abs ? big(e.value) + ' ' + (d.value_unit || '') : pct(e.ys)}<br>Position in lens: ${isFinite(e.pos) ? e.pos.toFixed(2) : '–'}`));
         c.addEventListener('mouseleave', hideTip);
         if (evs.length <= 8 || big4.includes(e.name)) labs.push({ x: sx(e.xs) + 8, y: sy(e.ys) + 4, name: e.name });
       });
@@ -275,7 +287,7 @@
       hl.setAttribute('x1', sx(x)); hl.setAttribute('x2', sx(x)); hov.setAttribute('visibility', 'visible');
       const f = v => abs ? big(v * fy) + ' ' + (d.value_unit || '') : pct(v);
       const md = d.id === 'food' ? `<br>Magnitude M<sub>D</sub> = log₁₀ area = ${Math.log10(x * L.S).toFixed(2)}` : '';
-      showTip(ev, `${d.size_label}: ${abs ? big(x * fx) + ' ' + (d.size_unit || '') : pct(x)}${md}<br><span class="c-hi">${d.hi_label || 'Most loss'}: ${f(L.hi(x))}</span><br><span class="c-lo">${d.lo_label || 'Least loss'}: ${f(L.lo(x))}</span>`);
+      showTip(ev, `${esc(d.size_label)}: ${abs ? big(x * fx) + ' ' + (d.size_unit || '') : pct(x)}${md}<br><span class="c-hi">${d.hi_label || 'Most loss'}: ${f(L.hi(x))}</span><br><span class="c-lo">${d.lo_label || 'Least loss'}: ${f(L.lo(x))}</span>`);
     });
     hit.addEventListener('mouseleave', () => { hov.setAttribute('visibility', 'hidden'); hideTip(); });
     hit.addEventListener('click', ev => {
@@ -291,7 +303,7 @@
     // side panel
     const S = d.size_label.toLowerCase(), V0 = d.y_axis || d.value_label + ' lost', V = /^[A-Z][a-z]/.test(V0) ? V0[0].toLowerCase() + V0.slice(1) : V0;
     $('xlab').textContent = st.phrase.replace('{x}', 'a share');
-    $('xval').textContent = `${pct(x0)} of ${S} (${big(x0 * L.S)} ${d.size_unit || ''})`;
+    $('xval').textContent = `${pct(x0)} of ${S} (${(big(x0 * L.S) + ' ' + (d.size_unit || '')).trim()})`;
     $('k-lo').textContent = d.lo_label || 'Least loss'; $('k-hi').textContent = d.hi_label || 'Most loss';
     $('t-lo').textContent = pct(l0); $('t-hi').textContent = pct(h0);
     $('t-lo-s').textContent = big(l0 * L.V) + ' ' + (d.value_unit || '');
@@ -299,14 +311,15 @@
     $('t-g').textContent = L.gini.toFixed(2);
     $('t-n').textContent = `${L.n.toLocaleString('en-US')} ${d.unit_label || 'units'}`;
     const ratio = l0 > 0.001 && h0 / l0 < 1000 ? `, a factor of ${(h0 / l0).toFixed(h0 / l0 < 10 ? 1 : 0)} apart` : '';
-    $('sentence').innerHTML = `If ${st.phrase.replace('{x}', pct(x0))}: ${d.lo_word || 'best case'} <b class="c-lo">${pct(l0)}</b>, ${d.hi_word || 'worst case'} <b class="c-hi">${pct(h0)}</b> of ${V.replace(/ in those countries$/, '')}. `;
+    $('sentence').innerHTML = `If ${esc(st.phrase.replace('{x}', pct(x0)))}: ${d.lo_word || 'best case'} <b class="c-lo">${pct(l0)}</b>, ${d.hi_word || 'worst case'} <b class="c-hi">${pct(h0)}</b> of ${esc(V.replace(/ in those (countries|rows)$/, ''))}. `;
 
     // events table
-    $('evhead').textContent = d.events_label || 'Events';
+    $('evhead').textContent = evs.length ? d.events_label || 'Events' : '';
+    $('evhead').hidden = !evs.length;
     $('evnote').textContent = evs.length ? `Position: 0 = ${d.lo_word || 'best case'}, 1 = ${d.hi_word || 'worst case'}.` : '';
     const tb = $('evtable');
-    tb.innerHTML = evs.length ? `<thead><tr><th>Name</th><th>${d.size_label}</th><th>${d.value_label}</th><th>Least possible</th><th>Most possible</th><th>Position in lens</th></tr></thead><tbody>` +
-      [...evs].sort((a, b) => b.xs - a.xs).map(e => `<tr><td>${e.name}</td><td>${pct(e.xs)}</td><td>${pct(e.ys)}</td><td>${pct(L.lo(e.xs))}</td><td>${pct(L.hi(e.xs))}</td><td>${posBar(e.pos)}</td></tr>`).join('') + '</tbody>' : '';
+    tb.innerHTML = evs.length ? `<thead><tr><th>Name</th><th>${esc(d.size_label)}</th><th>${esc(d.value_label)}</th><th>Least possible</th><th>Most possible</th><th>Position in lens</th></tr></thead><tbody>` +
+      [...evs].sort((a, b) => b.xs - a.xs).map(e => `<tr><td>${esc(e.name)}</td><td>${pct(e.xs)}</td><td>${pct(e.ys)}</td><td>${pct(L.lo(e.xs))}</td><td>${pct(L.hi(e.xs))}</td><td>${posBar(e.pos)}</td></tr>`).join('') + '</tbody>' : '';
   }
 
   function cap(t) { return t[0].toUpperCase() + t.slice(1); }

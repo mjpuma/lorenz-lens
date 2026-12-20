@@ -38,8 +38,8 @@ States, China, India, the EU and Sub-Saharan Africa. A point's position in the
 lens runs from 0 (on the Lorenz curve) to 1 (on the dual curve).
 
 You can also upload your own CSV with one row per unit. The file is read in
-your browser and never uploaded. An optional event column groups rows into
-named events, which are plotted inside the lens.
+your browser and never uploaded. An optional group column adds rows up
+into named groups (past events, regions), which are plotted inside the lens.
 
 ## What the bounds do and do not say
 
