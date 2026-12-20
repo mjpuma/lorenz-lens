@@ -61,12 +61,12 @@ def refugees(unhcr_dir, pop_csv, year=2025):
     name = dict(zip(ctry.iso_code, ctry.name))
     out = []
     for side, iso, phrase, title, vlabel, yax, note in [
-        ("coa_iso", "host", "countries holding {x} of the world's people stop hosting",
+        ("coa_iso", "host", "the countries that are home to {x} of the world's population stopped hosting refugees",
          "Refugees: who hosts them", "Refugees hosted", "Refugees affected",
-         "If countries holding x% of the world's people stopped hosting (border closures, forced returns), how many refugees would be affected?"),
-        ("coo_iso", "origin", "crisis strikes countries holding {x} of the world's people",
-         "Refugees: where they come from", "Refugees originating", "Refugees from the countries hit",
-         "If crisis struck countries holding x% of the world's people, how many refugees could it produce, judged by today's pattern?"),
+         "Suppose some countries stopped hosting refugees (border closures, mass deportations). If together they are home to x% of the world's population, how many of the world's refugees could be affected? It depends on which countries."),
+        ("coo_iso", "origin", "you take countries that are home to {x} of the world's population",
+         "Refugees: where they come from", "Refugees originating", "Refugees who come from those countries",
+         "Take any set of countries that together are home to x% of the world's population. What share of the world's refugees come from them? The lens shows the range over every possible set."),
     ]:
         g = p.groupby(side)["n"].sum()
         eu = set("AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split())
@@ -84,6 +84,10 @@ def refugees(unhcr_dir, pop_csv, year=2025):
         covered = sum(u[1] for u in units) / g.sum()
         events = [{"name": k, "size": v[0], "value": v[1], "note": "UNHCR region"} for k, v in sorted(groups.items())]
         events.append({"name": "European Union (27)", "size": eu_s[0], "value": eu_s[1], "note": "group"})
+        if iso == "host":
+            pi = [u for u, lab in zip(units, labels) if lab in ("Pakistan", "Iran (Islamic Rep. of)")]
+            events.append({"name": "Pakistan + Iran (Afghan returns, 2023–25)", "size": sum(u[0] for u in pi),
+                           "value": sum(u[1] for u in pi), "note": "real policy disruption"})
         out.append({
             "id": "refugees_" + iso,
             "title": title + f" ({year})",
@@ -92,7 +96,9 @@ def refugees(unhcr_dir, pop_csv, year=2025):
             "size_label": "Population", "size_unit": "people",
             "value_label": vlabel, "value_unit": "people",
             "x_phrase": phrase,
-            "x_axis": "Population of the countries hit", "y_axis": yax,
+            "x_axis": "Population of the countries", "y_axis": yax,
+            "lo_label": "Fewest refugees" if iso == "origin" else "Fewest affected",
+            "hi_label": "Most refugees" if iso == "origin" else "Most affected",
             "question": note,
             "source": f"UNHCR Refugee Population Statistics Database (R package 'refugees' {year} data: refugees under UNHCR mandate + other people in need of international protection; excludes UNRWA-registered Palestine refugees). Population: World Bank via datasets/population. Countries with population data cover {100*covered:.1f}% of these refugees; the rest have unknown origin or are not matched.",
             "events_label": "Regions and groups (actual share of population and of refugees)",

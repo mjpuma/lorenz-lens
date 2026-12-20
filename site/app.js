@@ -184,8 +184,8 @@
     // direct labels
     // curve labels just inside the lens at mid-x
     const xm = log ? Math.sqrt(xmin) : 0.5;
-    el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, 'dual Lorenz curve: most loss');
-    el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, 'Lorenz curve: least loss');
+    el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, 'dual Lorenz curve: upper bound');
+    el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, 'Lorenz curve: lower bound');
 
     // events
     const evs = (d.events || []).map(e => ({ ...e, xs: e.size / L.S, ys: e.value / L.V }));
@@ -250,6 +250,7 @@
     const S = d.size_label.toLowerCase(), V = (d.y_axis || d.value_label + ' lost').toLowerCase();
     $('xlab').textContent = st.phrase.replace('{x}', 'a share');
     $('xval').textContent = `${pct(x0)} of ${S} (${big(x0 * L.S)} ${d.size_unit || ''})`;
+    $('k-lo').textContent = d.lo_label || 'Least loss'; $('k-hi').textContent = d.hi_label || 'Most loss';
     $('t-lo').textContent = pct(l0); $('t-hi').textContent = pct(h0);
     $('t-lo-s').textContent = big(l0 * L.V) + ' ' + (d.value_unit || '');
     $('t-hi-s').textContent = big(h0 * L.V) + ' ' + (d.value_unit || '');
