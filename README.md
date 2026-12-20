@@ -70,7 +70,9 @@ The browser code (`site/lens.js`) implements the same math as
   [mjpuma/agrichter](https://github.com/mjpuma/agrichter)), from SPAM 2020 V2r2
   harvested area and production converted to calories.
 - **Refugee flows:** UNHCR forcibly displaced flow data (`refugees` R
-  package, table `flows`), new arrivals 2000–2020, defined as in the
+  package v2025.12.3, table `flows`, as downloaded by RolesMigrationRefugees
+  on 14 Nov 2026), new arrivals 2000–2020; population from UN World
+  Population Prospects 2022 (medium variant, 2020). Defined as in the
   `unhcr_displacement` dataset of
   [RolesMigrationRefugees](https://github.com/mjpuma/RolesMigrationRefugees):
   refugees + refugee-like + asylum applications + other people in need of

@@ -108,17 +108,29 @@ def refugees(unhcr_dir, pop_csv, year=2025):
     return out
 
 
-def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020):
+def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020, flows_csv=None, wpp_csv=None):
     """Arrivals over y0..y1 from UNHCR's flow table, with the definition of the
     `unhcr_displacement` dataset in mjpuma/RolesMigrationRefugees (config.yml):
     refugees + refugee_like + asylum_seekers + oip, rows with a country code on
     both sides. Size = population in y1."""
     import rdata, pandas as pd
     warnings.filterwarnings("ignore")
-    f = rdata.read_rda(str(Path(unhcr_dir) / "flows.rda"))["flows"]
     ctry = rdata.read_rda(str(Path(unhcr_dir) / "countries.rda"))["countries"]
-    pop = pd.read_csv(pop_csv)
-    pop = pop[pop.Year == y1].set_index("Country Code")["Value"]
+    if flows_csv:   # RolesMigrationRefugees data/raw/unhcr_flows_latest.csv
+        f = pd.read_csv(flows_csv)
+        flows_src = "UNHCR forcibly displaced flow data (R package 'refugees' v2025.12.3, table 'flows', downloaded 14 Nov 2026 by data_prep/get_unhcr_flows.R in RolesMigrationRefugees)"
+    else:
+        f = rdata.read_rda(str(Path(unhcr_dir) / "flows.rda"))["flows"]
+        flows_src = "UNHCR forcibly displaced flow data (R package 'refugees', table 'flows')"
+    if wpp_csv:     # UN World Population Prospects 2022, thousands, 1 July
+        w = pd.read_csv(wpp_csv, usecols=["ISO3_code", "LocTypeID", "Variant", "Time", "TPopulation1July"], low_memory=False)
+        w = w[(w.LocTypeID == 4) & (w.Time == y1) & (w.Variant == "Medium")].dropna(subset=["ISO3_code"])
+        pop = w.set_index("ISO3_code")["TPopulation1July"] * 1000.0
+        pop_src = f"UN World Population Prospects 2022 (medium variant, 1 July {y1})"
+    else:
+        pop = pd.read_csv(pop_csv)
+        pop = pop[pop.Year == y1].set_index("Country Code")["Value"]
+        pop_src = f"World Bank population {y1} via datasets/population"
     f = f[(f.year >= y0) & (f.year <= y1)].copy()
     f = f[f.coo_iso.isin(ctry.iso_code) & f.coa_iso.isin(ctry.iso_code)]
     f["n"] = sum(f[c].fillna(0) for c in ["refugees", "refugee_like", "asylum_seekers", "oip"])
@@ -160,7 +172,7 @@ def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020):
             "x_phrase": phrase, "question": q,
             "x_axis": "Population of the countries", "y_axis": yax,
             "lo_label": lo_l, "hi_label": hi_l,
-            "source": f"UNHCR forcibly displaced flow data (R package 'refugees', table 'flows'), new arrivals {y0}–{y1}: refugees + refugee-like + asylum applications + other people in need of international protection, as in the 'unhcr_displacement' dataset of RolesMigrationRefugees (Zurek-Ost, Hood, Puma, Muneepeerakul, Traff & Johnson, in preparation). Population {y1}: World Bank via datasets/population. Countries with population data cover {100*covered:.1f}% of arrivals.",
+            "source": f"{flows_src}, new arrivals {y0}–{y1}: refugees + refugee-like + asylum applications + other people in need of international protection, as in the 'unhcr_displacement' dataset of RolesMigrationRefugees (Zurek-Ost, Hood, Puma, Muneepeerakul, Traff & Johnson, in preparation). Population: {pop_src}. Countries with population data cover {100*covered:.1f}% of arrivals.",
             "events_label": "Regions and groups (actual share of population and of arrivals)",
             "units": units, "events": events, "log_default": False,
         })
@@ -172,8 +184,10 @@ if __name__ == "__main__":
     ap.add_argument("--agrichter", required=True)
     ap.add_argument("--unhcr", required=True)
     ap.add_argument("--population", required=True)
+    ap.add_argument("--flows-csv", help="RolesMigrationRefugees data/raw/unhcr_flows_latest.csv")
+    ap.add_argument("--wpp", help="RolesMigrationRefugees data/raw/WPP2022_Demographic_Indicators_Medium.csv")
     a = ap.parse_args()
-    ex = [food(a.agrichter)] + refugee_flows(a.unhcr, a.population) + refugees(a.unhcr, a.population)[:1]
+    ex = [food(a.agrichter)] + refugee_flows(a.unhcr, a.population, flows_csv=a.flows_csv, wpp_csv=a.wpp) + refugees(a.unhcr, a.population)[:1]
     OUT.mkdir(parents=True, exist_ok=True)
     for e in ex:
         json.dump(e, open(OUT / f"{e['id']}.json", "w"), separators=(",", ":"))
