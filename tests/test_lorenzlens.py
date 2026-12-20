@@ -63,7 +63,7 @@ def test_food_example_matches_agrichter_world_gini():
     assert gini(s, v) == pytest.approx(0.38, abs=0.005)
 
 
-@pytest.mark.parametrize("name", ["food", "refugees_host", "refugees_origin"])
+@pytest.mark.parametrize("name", ["food", "refugee_flows_host", "refugee_flows_origin", "refugees_host"])
 def test_examples_load_and_events_lie_in_lens(name):
     d = json.loads((DATA / f"{name}.json").read_text())
     s, v = np.array(d["units"]).T

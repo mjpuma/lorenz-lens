@@ -4,11 +4,15 @@
   "title": "Food: world grain harvest (AgRichter)"
  },
  {
-  "id": "refugees_host",
-  "title": "Refugees: who hosts them (2025)"
+  "id": "refugee_flows_host",
+  "title": "Refugee arrivals: where they went, 2000\u20132020 (UNHCR flows)"
  },
  {
-  "id": "refugees_origin",
-  "title": "Refugees: where they come from (2025)"
+  "id": "refugee_flows_origin",
+  "title": "Refugee departures: where they came from, 2000\u20132020 (UNHCR flows)"
+ },
+ {
+  "id": "refugees_host",
+  "title": "Refugees: who hosts them today (2025 stock)"
  }
 ]

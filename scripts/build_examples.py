@@ -90,7 +90,7 @@ def refugees(unhcr_dir, pop_csv, year=2025):
                            "value": sum(u[1] for u in pi), "note": "real policy disruption"})
         out.append({
             "id": "refugees_" + iso,
-            "title": title + f" ({year})",
+            "title": title + f" today ({year} stock)",
             "unit_label": "countries",
             "unit_names": labels,
             "size_label": "Population", "size_unit": "people",
@@ -108,13 +108,72 @@ def refugees(unhcr_dir, pop_csv, year=2025):
     return out
 
 
+def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020):
+    """Arrivals over y0..y1 from UNHCR's flow table, with the definition of the
+    `unhcr_displacement` dataset in mjpuma/RolesMigrationRefugees (config.yml):
+    refugees + refugee_like + asylum_seekers + oip, rows with a country code on
+    both sides. Size = population in y1."""
+    import rdata, pandas as pd
+    warnings.filterwarnings("ignore")
+    f = rdata.read_rda(str(Path(unhcr_dir) / "flows.rda"))["flows"]
+    ctry = rdata.read_rda(str(Path(unhcr_dir) / "countries.rda"))["countries"]
+    pop = pd.read_csv(pop_csv)
+    pop = pop[pop.Year == y1].set_index("Country Code")["Value"]
+    f = f[(f.year >= y0) & (f.year <= y1)].copy()
+    f = f[f.coo_iso.isin(ctry.iso_code) & f.coa_iso.isin(ctry.iso_code)]
+    f["n"] = sum(f[c].fillna(0) for c in ["refugees", "refugee_like", "asylum_seekers", "oip"])
+    region = dict(zip(ctry.iso_code, ctry.unhcr_region))
+    name = dict(zip(ctry.iso_code, ctry.name))
+    eu = set("AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split())
+    out = []
+    for side, iso, title, vlabel, yax, phrase, q, lo_l, hi_l in [
+        ("coa_iso", "host", "Refugee arrivals: where they went", "Arrivals received", "Arrivals in those countries",
+         "the countries that are home to {x} of the world's population had closed their borders to refugees",
+         f"Suppose some countries had closed their borders to refugees and asylum seekers over {y0}–{y1}. If together they are home to x% of the world's population, how many of the arrivals would have been turned away? It depends on which countries.",
+         "Fewest turned away", "Most turned away"),
+        ("coo_iso", "origin", "Refugee departures: where they came from", "Departures", "Departures from those countries",
+         "you take countries that are home to {x} of the world's population",
+         f"Take any set of countries that together are home to x% of the world's population. What share of all refugee and asylum departures over {y0}–{y1} came from them? The lens shows the range over every possible set.",
+         "Fewest departures", "Most departures"),
+    ]:
+        g = f.groupby(side)["n"].sum()
+        units, labels, groups, eu_s = [], [], {}, [0.0, 0.0]
+        for code, n in g.items():
+            if not (code in pop.index and pop[code] > 0):
+                continue
+            u = [float(pop[code]), float(n)]
+            units.append(u); labels.append(name.get(code, code))
+            if region.get(code):
+                groups.setdefault(region[code], [0.0, 0.0])
+                groups[region[code]][0] += u[0]; groups[region[code]][1] += u[1]
+            if code in eu:
+                eu_s[0] += u[0]; eu_s[1] += u[1]
+        covered = sum(u[1] for u in units) / g.sum()
+        events = [{"name": k, "size": v[0], "value": v[1], "note": "UNHCR region"} for k, v in sorted(groups.items())]
+        events.append({"name": "European Union (27)", "size": eu_s[0], "value": eu_s[1], "note": "group"})
+        out.append({
+            "id": f"refugee_flows_{iso}",
+            "title": f"{title}, {y0}–{y1} (UNHCR flows)",
+            "unit_label": "countries", "unit_names": labels,
+            "size_label": "Population", "size_unit": "people",
+            "value_label": vlabel, "value_unit": "people",
+            "x_phrase": phrase, "question": q,
+            "x_axis": "Population of the countries", "y_axis": yax,
+            "lo_label": lo_l, "hi_label": hi_l,
+            "source": f"UNHCR forcibly displaced flow data (R package 'refugees', table 'flows'), new arrivals {y0}–{y1}: refugees + refugee-like + asylum applications + other people in need of international protection, as in the 'unhcr_displacement' dataset of RolesMigrationRefugees (Zurek-Ost, Hood, Puma, Muneepeerakul, Traff & Johnson, in preparation). Population {y1}: World Bank via datasets/population. Countries with population data cover {100*covered:.1f}% of arrivals.",
+            "events_label": "Regions and groups (actual share of population and of arrivals)",
+            "units": units, "events": events, "log_default": False,
+        })
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--agrichter", required=True)
     ap.add_argument("--unhcr", required=True)
     ap.add_argument("--population", required=True)
     a = ap.parse_args()
-    ex = [food(a.agrichter)] + refugees(a.unhcr, a.population)
+    ex = [food(a.agrichter)] + refugee_flows(a.unhcr, a.population) + refugees(a.unhcr, a.population)[:1]
     OUT.mkdir(parents=True, exist_ok=True)
     for e in ex:
         json.dump(e, open(OUT / f"{e['id']}.json", "w"), separators=(",", ":"))

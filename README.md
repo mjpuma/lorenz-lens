@@ -25,8 +25,9 @@ system is, bound the damage before you know where it struck.
 | Example | Units | Size | Value | Gini |
 |---|---|---|---|---|
 | Food: world grain harvest (AgRichter) | 0.5° grid cells, binned by yield | harvested area | grain calories | 0.38 |
-| Refugees: who hosts them (2025) | countries | population | refugees hosted | 0.80 |
-| Refugees: where they come from (2025) | countries | population | refugees originating | 0.95 |
+| Refugee arrivals by host country, 2000–2020 | countries | population | new refugee and asylum arrivals | 0.79 |
+| Refugee departures by origin country, 2000–2020 | countries | population | new refugee and asylum departures | 0.88 |
+| Refugees hosted today (2025 stock) | countries | population | refugees hosted | 0.80 |
 
 The food example plots 23 historical disruption footprints (production inside
 the footprint, not observed loss). The refugee examples plot UNHCR regions and
@@ -68,10 +69,15 @@ The browser code (`site/lens.js`) implements the same math as
 - **Food:** the AgRichter envelopes (Puma et al., in preparation; code at
   [mjpuma/agrichter](https://github.com/mjpuma/agrichter)), from SPAM 2020 V2r2
   harvested area and production converted to calories.
-- **Refugees:** UNHCR Refugee Population Statistics Database, via the
-  `refugees` R package (2025 figures): refugees under UNHCR's mandate plus
-  other people in need of international protection. Palestine refugees under
-  UNRWA's mandate are not included. Population: World Bank, via
+- **Refugee flows:** UNHCR forcibly displaced flow data (`refugees` R
+  package, table `flows`), new arrivals 2000–2020, defined as in the
+  `unhcr_displacement` dataset of
+  [RolesMigrationRefugees](https://github.com/mjpuma/RolesMigrationRefugees):
+  refugees + refugee-like + asylum applications + other people in need of
+  international protection.
+- **Refugee stock:** UNHCR population table (2025): refugees under UNHCR's
+  mandate plus other people in need of international protection. Palestine
+  refugees under UNRWA's mandate are not included. Population: World Bank, via
   [datasets/population](https://github.com/datasets/population).
 
 Rebuild the example files with
