@@ -149,12 +149,12 @@ def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020, flows_csv=None, wpp_csv=
          "Fewest departures", "Most departures"),
     ]:
         g = f.groupby(side)["n"].sum()
-        units, labels, groups, eu_s = [], [], {}, [0.0, 0.0]
+        units, labels, isos, groups, eu_s = [], [], [], {}, [0.0, 0.0]
         for code, n in g.items():
             if not (code in pop.index and pop[code] > 0):
                 continue
             u = [float(pop[code]), float(n)]
-            units.append(u); labels.append(name.get(code, code))
+            units.append(u); labels.append(name.get(code, code)); isos.append(code)
             if region.get(code):
                 groups.setdefault(region[code], [0.0, 0.0])
                 groups[region[code]][0] += u[0]; groups[region[code]][1] += u[1]
@@ -166,7 +166,7 @@ def refugee_flows(unhcr_dir, pop_csv, y0=2000, y1=2020, flows_csv=None, wpp_csv=
         out.append({
             "id": f"refugee_flows_{iso}",
             "title": f"{title}, {y0}–{y1} (UNHCR flows)",
-            "unit_label": "countries", "unit_names": labels,
+            "unit_label": "countries", "unit_names": labels, "unit_iso": isos,
             "size_label": "Population", "size_unit": "people",
             "value_label": vlabel, "value_unit": "people",
             "x_phrase": phrase, "question": q,

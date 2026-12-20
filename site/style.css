@@ -74,3 +74,6 @@ th { font-weight: 600; color: var(--ink2); }
 .pb span { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px; background: var(--ink); border-radius: 2px; }
 .notes ul { padding-left: 20px; } .notes li { margin: 4px 0; max-width: 880px; }
 .foot { padding: 30px 20px 40px; }
+
+.unit { fill: var(--ink2); opacity: .55; stroke: var(--bg); stroke-width: 1; cursor: pointer; }
+.unit:hover { opacity: 1; }

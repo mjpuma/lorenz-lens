@@ -187,6 +187,17 @@
     el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, 'dual Lorenz curve: upper bound');
     el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, 'Lorenz curve: lower bound');
 
+    // individual units as dots (absolute + log view, named units only)
+    if (abs && log && d.unit_names && d.units.length <= 600) {
+      const gu = el('g', { class: 'units' }, svg);
+      d.units.forEach(([us, uv], i) => {
+        if (us / L.S < xmin || uv / L.V < ymin) return;
+        const c = el('circle', { cx: sx(us / L.S), cy: sy(uv / L.V), r: 3.2, class: 'unit' }, gu);
+        c.addEventListener('mouseenter', ev => showTip(ev, `<b>${d.unit_names[i]}</b><br>${d.size_label}: ${big(us)} ${d.size_unit || ''}<br>${d.value_label}: ${big(uv)} ${d.value_unit || ''}`));
+        c.addEventListener('mouseleave', hideTip);
+      });
+    }
+
     // events
     const evs = (d.events || []).map(e => ({ ...e, xs: e.size / L.S, ys: e.value / L.V }));
     evs.forEach(e => e.pos = L.position(e.xs, e.ys));
@@ -241,7 +252,8 @@
       const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
       st.xs = Math.min(1, Math.max(log ? xmin : 0, inv(px))); setSlider(); render();
     });
-    svg.appendChild(svg.querySelector('.events') || el('g', {}));  // events above hit area
+    if (svg.querySelector('.units')) svg.appendChild(svg.querySelector('.units'));
+    svg.appendChild(svg.querySelector('.events') || el('g', {}));  // dots above hit area
 
     // legend
     $('legend').innerHTML = `<span class="sw lo"></span>Lorenz curve (least valuable units hit first) <span class="sw hi"></span>Dual Lorenz curve (most valuable first) <span class="sw lens"></span>Lens: every possible disruption` + (st.showEv && evs.length ? ` <span class="sw ev"></span>${d.events_label || 'Events'}` : '') + `. Click the chart to set the disrupted share.`;
