@@ -184,8 +184,8 @@
     // direct labels
     // curve labels just inside the lens at mid-x
     const xm = log ? Math.sqrt(xmin) : 0.5;
-    el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, 'dual Lorenz curve: upper bound');
-    el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, 'Lorenz curve: lower bound');
+    el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, (d.hi_word || 'worst case') + ' (dual Lorenz curve)');
+    el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, (d.lo_word || 'best case') + ' (Lorenz curve)');
 
     // individual units as dots (absolute + log view, named units only)
     if (abs && log && d.unit_names && d.units.length <= 600) {
@@ -256,7 +256,7 @@
     svg.appendChild(svg.querySelector('.events') || el('g', {}));  // dots above hit area
 
     // legend
-    $('legend').innerHTML = `<span class="sw lo"></span>Lorenz curve (least valuable units hit first) <span class="sw hi"></span>Dual Lorenz curve (most valuable first) <span class="sw lens"></span>Lens: every possible disruption` + (st.showEv && evs.length ? ` <span class="sw ev"></span>${d.events_label || 'Events'}` : '') + `. Click the chart to set the disrupted share.`;
+    $('legend').innerHTML = `<span class="sw lo"></span>${cap(d.lo_word || 'best case')} <span class="sw hi"></span>${cap(d.hi_word || 'worst case')} <span class="sw lens"></span>${d.lens_word || 'Every possible shock'}` + (st.showEv && evs.length ? ` <span class="sw ev"></span>${d.events_label || 'Events'}` : '');
 
     // side panel
     const S = d.size_label.toLowerCase(), V0 = d.y_axis || d.value_label + ' lost', V = /^[A-Z][a-z]/.test(V0) ? V0[0].toLowerCase() + V0.slice(1) : V0;
@@ -269,16 +269,17 @@
     $('t-g').textContent = L.gini.toFixed(2);
     $('t-n').textContent = `${L.n.toLocaleString('en-US')} ${d.unit_label || 'units'}`;
     const ratio = l0 > 0.001 && h0 / l0 < 1000 ? `, a factor of ${(h0 / l0).toFixed(h0 / l0 < 10 ? 1 : 0)} apart` : '';
-    $('sentence').innerHTML = `If ${st.phrase.replace('{x}', pct(x0))}, the share of ${V} is at least <b class="c-lo">${pct(l0)}</b> and at most <b class="c-hi">${pct(h0)}</b>${ratio}. Where in that range depends only on which units are hit.`;
+    $('sentence').innerHTML = `If ${st.phrase.replace('{x}', pct(x0))}: ${d.lo_word || 'best case'} <b class="c-lo">${pct(l0)}</b>, ${d.hi_word || 'worst case'} <b class="c-hi">${pct(h0)}</b> of ${V.replace(/ in those countries$/, '')}. `;
 
     // events table
     $('evhead').textContent = d.events_label || 'Events';
-    $('evnote').textContent = evs.length ? 'Each row is one real event or group. Its share of size fixes where it sits on the x-axis; its share of value shows how far toward the worst case it fell.' : 'No events for this dataset. Add an event column to your CSV to plot some.';
+    $('evnote').textContent = evs.length ? `Position: 0 = ${d.lo_word || 'best case'}, 1 = ${d.hi_word || 'worst case'}.` : '';
     const tb = $('evtable');
     tb.innerHTML = evs.length ? `<thead><tr><th>Name</th><th>${d.size_label}</th><th>${d.value_label}</th><th>Least possible</th><th>Most possible</th><th>Position in lens</th></tr></thead><tbody>` +
       [...evs].sort((a, b) => b.xs - a.xs).map(e => `<tr><td>${e.name}</td><td>${pct(e.xs)}</td><td>${pct(e.ys)}</td><td>${pct(L.lo(e.xs))}</td><td>${pct(L.hi(e.xs))}</td><td>${posBar(e.pos)}</td></tr>`).join('') + '</tbody>' : '';
   }
 
+  function cap(t) { return t[0].toUpperCase() + t.slice(1); }
   function posBar(p) {
     if (!isFinite(p)) return '–';
     const q = Math.min(1, Math.max(0, p));

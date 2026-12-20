@@ -74,9 +74,8 @@ def test_toy_example_numbers_quoted_on_the_site():
 def test_income_example_numbers_quoted_on_the_site():
     d = json.loads((DATA / "income.json").read_text())
     s, v = np.array(d["units"]).T
-    assert gini(s, v) == pytest.approx(0.63, abs=0.005)
-    assert bounds(s, v, 0.5)[0] == pytest.approx(0.09, abs=0.005)
-    assert bounds(s, v, 0.1)[1] == pytest.approx(0.50, abs=0.005)
+    assert gini(s, v) == pytest.approx(0.47, abs=0.005)        # World Bank ICP 2021: 0.458
+    assert bounds(s, v, 0.5)[0] == pytest.approx(0.18, abs=0.005)
 
 
 @pytest.mark.parametrize("name", ["food", "income", "toy"])

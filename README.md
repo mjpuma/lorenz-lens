@@ -25,7 +25,7 @@ system is, bound the damage before you know where it struck.
 | Example | Units | Size | Value | Gini | A number to check |
 |---|---|---|---|---|---|
 | Food: world grain harvest (AgRichter) | 0.5° grid cells, binned by yield | harvested area | grain calories | 0.38 | a shock to 10% of grain land holds 1.5% to 25% of calories |
-| Economics: world income across countries (2024) | countries | population | GDP (current US$) | 0.63 | the poorest half of the world's people produce about 9% of GDP |
+| Economics: income across countries (2021) | countries | population | GDP at PPP (Penn World Table 11.0) | 0.47 (World Bank ICP: 0.458) | the poorer countries, home to half the world's people, produce 18% of GDP |
 | Simple example: ten fields | ten 1-ha fields, yields 2, 2, 3, 3, 4, 4, 5, 6, 8, 13 t | area | harvest | 0.32 | hail on 3 fields destroys 7 t (14%) to 27 t (54%) |
 
 The food example plots 23 historical disruption footprints (the calories grown
@@ -68,16 +68,16 @@ The browser code (`site/lens.js`) implements the same math as
 - **Food:** the AgRichter envelopes (Puma et al., in preparation; code at
   [mjpuma/agrichter](https://github.com/mjpuma/agrichter)), from SPAM 2020 V2r2
   harvested area and production converted to calories.
-- **Income:** World Bank World Development Indicators, GDP (current US$,
-  `NY.GDP.MKTP.CD`) and population (`SP.POP.TOTL`), 2024, via
-  [datasets/gdp](https://github.com/datasets/gdp) and
-  [datasets/population](https://github.com/datasets/population); country list
-  and UN regions from [datasets/country-codes](https://github.com/datasets/country-codes).
-  Everyone in a country is given its average, so this is inequality between
-  countries only.
+- **Income:** Penn World Table 11.0 (Feenstra, Inklaar & Timmer 2015),
+  real GDP per person at PPP (`rgdpe`) and population, 2021, 185 countries,
+  via [datasets/gdp-per-capita-long-run](https://github.com/datasets/gdp-per-capita-long-run);
+  regions from [datasets/country-codes](https://github.com/datasets/country-codes).
+  This is between-country inequality weighted by population (Milanovic's
+  "concept 2"). Check: the World Bank's ICP 2021 gives an intercountry Gini of
+  0.458 for 2021; ours is 0.469.
 
 Rebuild the example files with
-`python scripts/build_examples.py --agrichter <agrichter.json> --gdp <gdp.csv> --population <population.csv> --countries <country-codes.csv>`.
+`python scripts/build_examples.py --agrichter <agrichter.json> --pwt <pwt-gdp-per-capita.csv> --countries <country-codes.csv>`.
 
 ## References
 

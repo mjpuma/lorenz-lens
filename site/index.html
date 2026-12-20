@@ -17,7 +17,7 @@
 
 <main class="wrap">
   <section class="intro">
-    <p>Pick a system made of units, each with a <b>size</b> (what a disruption covers: land, people, substations) and a <b>value</b> (what it holds: calories, income, customers). Rank the units by value per unit size. The <b class="c-lo">Lorenz curve</b> hits the least valuable units first and gives the <b>smallest</b> possible loss for a disruption of a given size. The <b class="c-hi">dual Lorenz curve</b> hits the most valuable first and gives the <b>largest</b>. Every real disruption of that size, wherever it lands, falls in the shaded <b>lens</b> between them. In shares, the lens area is the Gini coefficient.</p>
+    <p>A shock hits part of a system: some fields, some countries. The <b class="c-lo">blue curve</b> is the best case, where it hits the least valuable parts. The <b class="c-hi">orange curve</b> is the worst case, where it hits the most valuable. Every real shock lands in the grey area between them. The Gini is the size of that area.</p>
   </section>
 
   <section class="controls" aria-label="Data and view">
@@ -40,7 +40,7 @@
     <label>Size column <select id="c-size"></select></label>
     <label>Value column <select id="c-value"></select></label>
     <label>Event column (optional) <select id="c-event"></select></label>
-    <span class="hint">Rows that share a name in the event column are added up and plotted as one event. Your file stays in your browser.</span>
+    <span class="hint">Rows with the same event name are added up into one dot.</span>
   </section>
 
   <p id="question" class="question"></p>
@@ -61,7 +61,7 @@
       <div class="tiles">
         <div class="tile"><div class="k" id="k-lo">Least loss</div><div class="v c-lo" id="t-lo"></div><div class="s" id="t-lo-s"></div></div>
         <div class="tile"><div class="k" id="k-hi">Most loss</div><div class="v c-hi" id="t-hi"></div><div class="s" id="t-hi-s"></div></div>
-        <div class="tile"><div class="k">Gini (lens area)</div><div class="v" id="t-g"></div><div class="s" id="t-n"></div></div>
+        <div class="tile"><div class="k">Gini</div><div class="v" id="t-g"></div><div class="s" id="t-n"></div></div>
       </div>
       <p class="sentence" id="sentence"></p>
       <p class="small"><button id="dl" class="link">Download the curves (CSV)</button></p>
@@ -77,16 +77,15 @@
   <section class="notes">
     <h2>How to read it</h2>
     <ul>
-      <li><b>Position in the lens</b> runs from 0 (on the Lorenz curve: the disruption hit the least valuable units) to 1 (on the dual curve: it hit the most valuable). 0.5 means it hit a typical mix.</li>
-      <li><b>The bounds ignore geography.</b> They allow any combination of units. Real hazards such as droughts, plumes or conflicts hit neighbouring units, so they usually sit well inside the lens. Knowing the mechanism narrows the range; the lens is the outer limit.</li>
-      <li><b>Shares or absolute.</b> In shares both axes run from 0 to 1 and the lens area equals the Gini coefficient. In absolute units the curves are generalized Lorenz curves: the lens area is the Gini times total size times total value.</li>
-      <li><b>Size-weighted.</b> The Gini here weights each unit by its size, not by counting units, so many small units do not dominate.</li>
+      <li>Move the slider to set how much of the system is hit. The two numbers are the best and worst case.</li>
+      <li>Dots are real events or groups. Near the blue curve means it hit the least valuable parts; near the orange curve, the most.</li>
+      <li>The curves allow any mix of parts. Real shocks usually hit neighbours, so they land well inside.</li>
     </ul>
     <h2>Your own data</h2>
-    <p>Upload a CSV with one row per unit and at least two numeric columns: size (positive) and value (zero or more). Examples: substations and customers served, land parcels and insured value, clinics and patients, river reaches and solute load, households and income.</p>
-    <h2>Source and citation</h2>
+    <p>Upload a CSV with one row per part and two number columns: its size and its value. Your file stays in your browser.</p>
+    <h2>Sources</h2>
     <p id="source" class="small"></p>
-    <p class="small">Method: Puma et al., AgRichter scale (in preparation). Lorenz (1905), Gini (1912); the lens is the Lorenz zonoid of Koshevoy &amp; Mosler (1996). Code: open source, see the repository README.</p>
+    <p class="small">Method: Puma et al., AgRichter scale (in preparation); Lorenz (1905); Gini (1912); Koshevoy &amp; Mosler (1996). Code: <a href="https://github.com/mjpuma/lorenz-lens">github.com/mjpuma/lorenz-lens</a>.</p>
   </section>
 </main>
 
