@@ -185,9 +185,17 @@ if __name__ == "__main__":
     ap.add_argument("--unhcr", required=True)
     ap.add_argument("--population", required=True)
     ap.add_argument("--flows-csv", help="RolesMigrationRefugees data/raw/unhcr_flows_latest.csv")
+    ap.add_argument("--hazards", help="output of scripts/origins_hazards.py; adds war footprints to the origins example")
     ap.add_argument("--wpp", help="RolesMigrationRefugees data/raw/WPP2022_Demographic_Indicators_Medium.csv")
     a = ap.parse_args()
     ex = [food(a.agrichter)] + refugee_flows(a.unhcr, a.population, flows_csv=a.flows_csv, wpp_csv=a.wpp) + refugees(a.unhcr, a.population)[:1]
+    if a.hazards:
+        hz = json.load(open(a.hazards))["pooled"]
+        for e in ex:
+            if e["id"] == "refugee_flows_origin":
+                S = sum(u[0] for u in e["units"]); V = sum(u[1] for u in e["units"])
+                e["events"] += [{"name": k, "size": h["x"] * S, "value": h["y"] * V, "note": "UCDP-GED"} for k, h in hz.items()]
+                e["events_label"] = "Regions, groups and war-affected countries (UCDP-GED)"
     OUT.mkdir(parents=True, exist_ok=True)
     for e in ex:
         json.dump(e, open(OUT / f"{e['id']}.json", "w"), separators=(",", ":"))

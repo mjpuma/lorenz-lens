@@ -82,7 +82,7 @@ The browser code (`site/lens.js`) implements the same math as
   refugees under UNRWA's mandate are not included. Population: World Bank, via
   [datasets/population](https://github.com/datasets/population).
 
-Rebuild the example files with
+Hazard footprints for the origins example: `python scripts/origins_hazards.py <RolesMigrationRefugees dir> site/data/origins_hazards.json`, then pass `--hazards site/data/origins_hazards.json` below. Rebuild the example files with
 `python scripts/build_examples.py --agrichter <agrichter.json> --unhcr <refugees/data> --population <population.csv>`.
 
 ## References
