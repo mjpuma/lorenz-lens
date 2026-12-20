@@ -139,7 +139,7 @@
     const fx = abs ? L.S : 1, fy = abs ? L.V : 1;
     const box = $('chart'); box.innerHTML = '';
     const W = Math.max(320, Math.min(box.clientWidth || 640, 760)), H = Math.round(W * (log ? 0.78 : 0.86));
-    const m = { l: 92, r: 22, t: 14, b: 56 };
+    const m = { l: abs && !log ? 80 : 92, r: 22, t: 14, b: 56 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', class: 'plot' }, box);
 
@@ -155,15 +155,22 @@
     const g = el('g', { class: 'axes' }, svg);
     // log ticks at powers of ten of whatever is shown (shares, or absolute totals)
     const ticks = (lo, f) => { const t = []; for (let e = Math.ceil(Math.log10(lo * f) - 1e-9); e <= Math.floor(Math.log10(f) + 1e-9); e++) t.push(Math.pow(10, e) / f); return t; };
-    const xt = log ? ticks(xmin, fx) : [0, .2, .4, .6, .8, 1];
-    const yt = log ? ticks(ymin, fy) : [0, .2, .4, .6, .8, 1];
-    const lab = (s, f) => abs ? absLabel(s * f, log) : (log ? pct(s) : Math.round(s * 100) + '%');
-    xt.forEach(s => { el('line', { x1: sx(s), x2: sx(s), y1: m.t, y2: m.t + ph, class: 'grid' }, g); el('text', { x: sx(s), y: m.t + ph + 18, 'text-anchor': 'middle' }, g, lab(s, fx)); });
-    yt.forEach(s => { el('line', { x1: m.l, x2: m.l + pw, y1: sy(s), y2: sy(s), class: 'grid' }, g); el('text', { x: m.l - 8, y: sy(s) + 4, 'text-anchor': 'end' }, g, lab(s, fy)); });
-    const unitS = abs && d.size_unit ? ` (${d.size_unit})` : abs ? '' : ' (share of total)';
-    const unitV = abs && d.value_unit ? ` (${d.value_unit})` : abs ? '' : ' (share of total)';
+    // linear absolute axes: round numbers on the ticks, "billion" etc. once in the axis title
+    const ax = abs && !log ? { x: roundTicks(fx, pw / 60), y: roundTicks(fy, ph / 45) } : null;
+    const xt = log ? ticks(xmin, fx) : ax ? ax.x.t : [0, .2, .4, .6, .8, 1];
+    const yt = log ? ticks(ymin, fy) : ax ? ax.y.t : [0, .2, .4, .6, .8, 1];
+    const lab = (s, f, a) => ax ? (+(s * f / ax[a].k).toPrecision(6)).toLocaleString('en-US') : abs ? absLabel(s * f, log) : (log ? pct(s) : Math.round(s * 100) + '%');
+    if (ax) el('rect', { x: m.l, y: m.t, width: pw, height: ph, class: 'frame' }, g);
+    xt.forEach(s => { el('line', { x1: sx(s), x2: sx(s), y1: m.t, y2: m.t + ph, class: 'grid' }, g); el('text', { x: sx(s), y: m.t + ph + 18, 'text-anchor': 'middle' }, g, lab(s, fx, 'x')); });
+    yt.forEach(s => { el('line', { x1: m.l, x2: m.l + pw, y1: sy(s), y2: sy(s), class: 'grid' }, g); el('text', { x: m.l - 8, y: sy(s) + 4, 'text-anchor': 'end' }, g, lab(s, fy, 'y')); });
+    const unit = (u, a) => { const t = [ax && ax[a].word, u].filter(Boolean).join(' '); return !abs ? ' (share of total)' : t ? ` (${t})` : ''; };
+    const unitS = unit(d.size_unit, 'x'), unitV = unit(d.value_unit, 'y');
     el('text', { x: m.l + pw / 2, y: H - 12, 'text-anchor': 'middle', class: 'axlab' }, g, (d.x_axis || d.size_label + ' disrupted') + unitS);
-    el('text', { x: 14, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'axlab', transform: `rotate(-90 14 ${m.t + ph / 2})` }, g, (d.y_axis || d.value_label + ' lost') + unitV);
+    // y title: one line if it fits the height, otherwise the unit goes on a second line
+    const yl = d.y_axis || d.value_label + ' lost', yc = m.t + ph / 2;
+    const ytitle = (t, x) => el('text', { x, y: yc, 'text-anchor': 'middle', class: 'axlab', transform: `rotate(-90 ${x} ${yc})` }, g, t);
+    const y1 = ytitle(yl + unitV, 14);
+    if (y1.getComputedTextLength() > ph && unitV) { y1.textContent = yl; ytitle(unitV.trim(), 30); }
 
     // curves sampled on a grid (dense where it matters)
     const xs = [];
@@ -184,8 +191,17 @@
     // direct labels
     // curve labels just inside the lens at mid-x
     const xm = log ? Math.sqrt(xmin) : 0.5;
-    el('text', { x: sx(xm), y: sy(L.hi(xm)) + 20, 'text-anchor': 'middle', class: 'dl c-hi' }, svg, (d.hi_word || 'worst case') + ' (dual Lorenz curve)');
-    el('text', { x: sx(xm), y: sy(Math.max(L.lo(xm), ymin)) - 10, 'text-anchor': 'middle', class: 'dl c-lo' }, svg, (d.lo_word || 'best case') + ' (Lorenz curve)');
+    const hiT = [d.hi_word || 'worst case', '(dual Lorenz curve)'], loT = [d.lo_word || 'best case', '(Lorenz curve)'];
+    const dl = (x, y, anchor, c, t) => el('text', { x, y, 'text-anchor': anchor, class: 'dl ' + c }, svg, t);
+    const right = m.l + pw - 8, base = m.t + ph - 10;
+    // narrow screens: two lines in the empty corners outside the lens, leaving the inside for the dots
+    const dls = W < 480 ? [
+      ...hiT.map((t, i) => dl(m.l + 8, m.t + 18 + 17 * i, 'start', 'c-hi', t)),
+      ...loT.map((t, i) => dl(right, base - 17 * (1 - i), 'end', 'c-lo', t))
+    ] : [
+      dl(sx(xm), sy(L.hi(xm)) + 20, 'middle', 'c-hi', hiT.join(' ')),
+      dl(sx(xm), sy(Math.max(L.lo(xm), ymin)) - 10, 'middle', 'c-lo', loT.join(' '))
+    ];
 
     // individual units as dots (absolute + log view, named units only)
     if (abs && log && d.unit_names && d.units.length <= 600) {
@@ -212,19 +228,28 @@
         c.addEventListener('mouseleave', hideTip);
         if (evs.length <= 8 || big4.includes(e.name)) labs.push({ x: sx(e.xs) + 8, y: sy(e.ys) + 4, name: e.name });
       });
-      // nudge labels apart vertically (greedy, top to bottom)
+      // place each label at the nearest free spot beside its dot, always inside the plot
+      const boxes = dls.map(t => { const b = t.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height]; });
+      const dots = [...ge.querySelectorAll('circle')].map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
+      dots.forEach(([x, y]) => boxes.push([x - 6, y - 6, x + 6, y + 6]));
+      const gap = (b, [x, y]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+      const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
       labs.sort((a, b) => a.y - b.y);
-      const placed = [];
       for (const lb of labs) {
-        const w = 6.6 * lb.name.length;
-        let y = lb.y;
-        for (let k = 0; k < 40; k++) {
-          const hit = placed.find(q => Math.abs(q.y - y) < 14 && lb.x < q.x + q.w && q.x < lb.x + w);
-          if (!hit) break; y = hit.y + 14;
+        const t = el('text', { x: 0, y: 0, class: 'evlab' }, ge, lb.name), w = t.getComputedTextLength(), cx = lb.x - 8;
+        let best = null;
+        for (let dy = -84; dy <= 84; dy += 7) for (const dx of [8, 24, 40, 64, 88, -8 - w, -24 - w]) {
+          const x = cx + dx, y = lb.y + dy, b = [x, y - 10, x + w, y + 3];
+          if (b[0] < m.l + 2 || b[2] > m.l + pw - 2 || b[1] < m.t + 2 || b[3] > m.t + ph - 2) continue;
+          // a label nearer to another dot than to its own would mislead
+          const own = gap(b, [cx, lb.y - 4]), stolen = dots.some(q => (q[0] !== cx || q[1] !== lb.y - 4) && gap(b, q) < own);
+          const cost = (stolen ? 40 : 0) + 50 * boxes.reduce((c, q) => c + overlap(b, q), 0) + Math.abs(dy) + (dx > 0 ? dx - 8 : -dx - w);
+          if (!best || cost < best.cost) best = { x, y, b, cost, dx, dy };
         }
-        const anchorEnd = lb.x + w > m.l + pw;
-        placed.push({ x: anchorEnd ? lb.x - 16 - w : lb.x, y, w });
-        el('text', { x: anchorEnd ? lb.x - 16 : lb.x, y, 'text-anchor': anchorEnd ? 'end' : 'start', class: 'evlab' }, ge, lb.name);
+        if (!best) { t.remove(); continue; }
+        t.setAttribute('x', best.x); t.setAttribute('y', best.y); boxes.push(best.b);
+        // thin leader when the label is not right beside its dot
+        if (Math.abs(best.dy) > 7 || best.dx > 8 || best.dx < -8 - w) ge.insertBefore(el('line', { x1: cx, y1: lb.y - 4, x2: best.dx > 0 ? best.x - 2 : best.x + w + 2, y2: best.y - 4, class: 'lead' }), ge.firstChild);
       }
     }
 
@@ -288,6 +313,14 @@
   function lowestPositive(L) {
     for (let i = 1; i < L.L.y.length; i++) if (L.L.y[i] > 0) return L.L.y[i] / L.V;
     return 1e-4;
+  }
+  // round ticks from 0 to total: returns shares of the total, the scale k and its word
+  function roundTicks(total, n) {
+    const [k, word] = [[1e15, '× 10¹⁵'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e4, 'thousand']].find(q => total >= q[0]) || [1, ''];
+    const kk = word === 'thousand' ? 1e3 : k, T = total / kk, raw = T / Math.max(2, Math.min(6, n)), p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 5, 10].map(q => q * p).find(q => q >= raw * 0.999), t = [];
+    for (let i = 0; i * step <= T * 1.0001; i++) t.push(i * step / T);
+    return { t, k: kk, word };
   }
   function absLabel(v, log) {
     if (log) { const e = Math.round(Math.log10(v)); return Math.abs(Math.log10(v) - e) < 1e-6 ? pow10(e) : big(v); }

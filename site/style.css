@@ -34,6 +34,8 @@ svg.plot { display: block; font-size: 13px; }
 .axes text { fill: var(--ink2); }
 .axes .axlab { fill: var(--ink); font-size: 14px; }
 .grid line, line.grid { stroke: var(--rule); stroke-width: 1; }
+.frame { fill: none; stroke: var(--rule); stroke-width: 1; }
+.events .lead { stroke: var(--ink2); stroke-width: 1; }
 .lensfill { fill: var(--lens); }
 .diag { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 4; fill: none; opacity: .6; }
 .cv { fill: none; stroke-width: 2.25; stroke-linejoin: round; }
