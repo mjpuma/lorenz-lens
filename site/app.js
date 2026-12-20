@@ -259,7 +259,7 @@
     $('legend').innerHTML = `<span class="sw lo"></span>Lorenz curve (least valuable units hit first) <span class="sw hi"></span>Dual Lorenz curve (most valuable first) <span class="sw lens"></span>Lens: every possible disruption` + (st.showEv && evs.length ? ` <span class="sw ev"></span>${d.events_label || 'Events'}` : '') + `. Click the chart to set the disrupted share.`;
 
     // side panel
-    const S = d.size_label.toLowerCase(), V = (d.y_axis || d.value_label + ' lost').toLowerCase();
+    const S = d.size_label.toLowerCase(), V0 = d.y_axis || d.value_label + ' lost', V = /^[A-Z][a-z]/.test(V0) ? V0[0].toLowerCase() + V0.slice(1) : V0;
     $('xlab').textContent = st.phrase.replace('{x}', 'a share');
     $('xval').textContent = `${pct(x0)} of ${S} (${big(x0 * L.S)} ${d.size_unit || ''})`;
     $('k-lo').textContent = d.lo_label || 'Least loss'; $('k-hi').textContent = d.hi_label || 'Most loss';

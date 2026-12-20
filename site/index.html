@@ -17,7 +17,7 @@
 
 <main class="wrap">
   <section class="intro">
-    <p>Pick a system made of units, each with a <b>size</b> (what a disruption covers: land, people, substations) and a <b>value</b> (what is lost: calories, refugees hosted, customers). Rank the units by value per unit size. The <b class="c-lo">Lorenz curve</b> hits the least valuable units first and gives the <b>smallest</b> possible loss for a disruption of a given size. The <b class="c-hi">dual Lorenz curve</b> hits the most valuable first and gives the <b>largest</b>. Every real disruption of that size, wherever it lands, falls in the shaded <b>lens</b> between them. In shares, the lens area is the Gini coefficient.</p>
+    <p>Pick a system made of units, each with a <b>size</b> (what a disruption covers: land, people, substations) and a <b>value</b> (what it holds: calories, income, customers). Rank the units by value per unit size. The <b class="c-lo">Lorenz curve</b> hits the least valuable units first and gives the <b>smallest</b> possible loss for a disruption of a given size. The <b class="c-hi">dual Lorenz curve</b> hits the most valuable first and gives the <b>largest</b>. Every real disruption of that size, wherever it lands, falls in the shaded <b>lens</b> between them. In shares, the lens area is the Gini coefficient.</p>
   </section>
 
   <section class="controls" aria-label="Data and view">
@@ -83,7 +83,7 @@
       <li><b>Size-weighted.</b> The Gini here weights each unit by its size, not by counting units, so many small units do not dominate.</li>
     </ul>
     <h2>Your own data</h2>
-    <p>Upload a CSV with one row per unit and at least two numeric columns: size (positive) and value (zero or more). Examples: substations and customers served, land parcels and insured value, clinics and patients, river reaches and solute load, regions and refugees hosted.</p>
+    <p>Upload a CSV with one row per unit and at least two numeric columns: size (positive) and value (zero or more). Examples: substations and customers served, land parcels and insured value, clinics and patients, river reaches and solute load, households and income.</p>
     <h2>Source and citation</h2>
     <p id="source" class="small"></p>
     <p class="small">Method: Puma et al., AgRichter scale (in preparation). Lorenz (1905), Gini (1912); the lens is the Lorenz zonoid of Koshevoy &amp; Mosler (1996). Code: open source, see the repository README.</p>
