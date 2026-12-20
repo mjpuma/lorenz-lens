@@ -24,6 +24,13 @@ the poorest such group and at most that of the richest.
 So two numbers you often know early, how big an event is and how unequal the
 system is, bound the damage before you know where it struck.
 
+## AgRichter: a magnitude with bounds
+
+An earthquake's magnitude does not say how much damage to expect. An
+[AgRichter](https://github.com/mjpuma/AgRichterScale) magnitude comes with
+bounds: the least and the most food at risk, wherever the disruption hits. At
+magnitude 6 (1 million km²), that is 2% to 32% of the world's grain calories.
+
 ## Examples in the app
 
 | Example | Units | Size | Value | Gini | A number to check |

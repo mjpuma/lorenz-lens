@@ -47,6 +47,7 @@
     // text written for a shock by default; an example can bring its own (column names from an upload are escaped)
     for (const [id, html] of [['tag', d.tag], ['intro', d.intro], ['howto', d.notes && d.notes.map(t => `<li>${t}</li>`).join('')]])
       $(id).innerHTML = html || page[id];
+    $('new').hidden = d.id !== 'food';
     $('question').textContent = d.question || '';
     $('source').textContent = d.source || '';
     st.phrase = d.x_phrase || ('{x} of total ' + d.size_label.toLowerCase() + ' is disrupted');
