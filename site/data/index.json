@@ -1,0 +1,14 @@
+[
+ {
+  "id": "food",
+  "title": "Food: world grain harvest (AgRichter)"
+ },
+ {
+  "id": "refugees_host",
+  "title": "Refugees: who hosts them (2025)"
+ },
+ {
+  "id": "refugees_origin",
+  "title": "Refugees: where they come from (2025)"
+ }
+]

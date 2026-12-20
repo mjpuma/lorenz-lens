@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Lorenz lens: bounds on a disruption of known size and unknown location"
+authors:
+  - family-names: Puma
+    given-names: Michael J.
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/mjpuma/lorenz-lens"
+url: "https://mjpuma.github.io/lorenz-lens/"

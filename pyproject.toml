@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lorenzlens"
+version = "0.1.0"
+description = "Lorenz curve, dual Lorenz curve and Gini as best- and worst-case bounds on a disruption of known size and unknown location"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Michael J. Puma" }]
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+examples = ["pandas", "rdata"]
+
+[tool.setuptools]
+packages = ["lorenzlens"]

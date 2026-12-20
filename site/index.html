@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorenz lens: bounds on any disruption</title>
+<meta name="description" content="Lorenz curve, dual Lorenz curve and Gini coefficient as best- and worst-case bounds on a disruption of known size and unknown location.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Lorenz lens</h1>
+    <p class="tag">Known size, unknown location: how much can a disruption cost?</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p>Pick a system made of units, each with a <b>size</b> (what a disruption covers: land, people, substations) and a <b>value</b> (what is lost: calories, refugees hosted, customers). Rank the units by value per unit size. The <b class="c-lo">Lorenz curve</b> hits the least valuable units first and gives the <b>smallest</b> possible loss for a disruption of a given size. The <b class="c-hi">dual Lorenz curve</b> hits the most valuable first and gives the <b>largest</b>. Every real disruption of that size, wherever it lands, falls in the shaded <b>lens</b> between them. In shares, the lens area is the Gini coefficient.</p>
+  </section>
+
+  <section class="controls" aria-label="Data and view">
+    <label>Example
+      <select id="example"></select>
+    </label>
+    <label class="file">Or your own CSV
+      <input type="file" id="file" accept=".csv,.tsv,.txt">
+    </label>
+    <div class="seg" role="group" aria-label="Units">
+      <button id="mode-share" class="on" aria-pressed="true">Shares</button>
+      <button id="mode-abs" aria-pressed="false">Absolute</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="logaxes"> Log axes</label>
+    <label class="chk"><input type="checkbox" id="showev" checked> Events</label>
+  </section>
+
+  <section id="colpick" class="controls colpick" hidden aria-label="Columns of your file">
+    <label>Unit name <select id="c-name"></select></label>
+    <label>Size column <select id="c-size"></select></label>
+    <label>Value column <select id="c-value"></select></label>
+    <label>Event column (optional) <select id="c-event"></select></label>
+    <span class="hint">Rows that share a name in the event column are added up and plotted as one event. Your file stays in your browser.</span>
+  </section>
+
+  <p id="question" class="question"></p>
+
+  <section class="grid">
+    <figure class="chartbox">
+      <div id="chart" role="img" aria-label="Lorenz lens chart"></div>
+      <div id="tip" class="tip" hidden></div>
+      <figcaption id="legend" class="legend"></figcaption>
+    </figure>
+
+    <aside class="side">
+      <div class="slider">
+        <label for="x">If <span id="xlab">a share is disrupted</span>:</label>
+        <input type="range" id="x" min="0" max="1000" value="100">
+        <div class="xval" id="xval"></div>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Least loss</div><div class="v c-lo" id="t-lo"></div><div class="s" id="t-lo-s"></div></div>
+        <div class="tile"><div class="k">Most loss</div><div class="v c-hi" id="t-hi"></div><div class="s" id="t-hi-s"></div></div>
+        <div class="tile"><div class="k">Gini (lens area)</div><div class="v" id="t-g"></div><div class="s" id="t-n"></div></div>
+      </div>
+      <p class="sentence" id="sentence"></p>
+      <p class="small"><button id="dl" class="link">Download the curves (CSV)</button></p>
+    </aside>
+  </section>
+
+  <section>
+    <h2 id="evhead">Events</h2>
+    <p class="small" id="evnote"></p>
+    <div class="tablewrap"><table id="evtable"></table></div>
+  </section>
+
+  <section class="notes">
+    <h2>How to read it</h2>
+    <ul>
+      <li><b>Position in the lens</b> runs from 0 (on the Lorenz curve: the disruption hit the least valuable units) to 1 (on the dual curve: it hit the most valuable). 0.5 means it hit a typical mix.</li>
+      <li><b>The bounds ignore geography.</b> They allow any combination of units. Real hazards such as droughts, plumes or conflicts hit neighbouring units, so they usually sit well inside the lens. Knowing the mechanism narrows the range; the lens is the outer limit.</li>
+      <li><b>Shares or absolute.</b> In shares both axes run from 0 to 1 and the lens area equals the Gini coefficient. In absolute units the curves are generalized Lorenz curves: the lens area is the Gini times total size times total value.</li>
+      <li><b>Size-weighted.</b> The Gini here weights each unit by its size, not by counting units, so many small units do not dominate.</li>
+    </ul>
+    <h2>Your own data</h2>
+    <p>Upload a CSV with one row per unit and at least two numeric columns: size (positive) and value (zero or more). Examples: substations and customers served, land parcels and insured value, clinics and patients, river reaches and solute load, regions and refugees hosted.</p>
+    <h2>Source and citation</h2>
+    <p id="source" class="small"></p>
+    <p class="small">Method: Puma et al., AgRichter scale (in preparation). Lorenz (1905), Gini (1912); the lens is the Lorenz zonoid of Koshevoy &amp; Mosler (1996). Code: open source, see the repository README.</p>
+  </section>
+</main>
+
+<footer class="wrap small foot">Everything runs in your browser. No data is uploaded.</footer>
+<script src="lens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
